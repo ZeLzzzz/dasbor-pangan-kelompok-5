@@ -22,27 +22,27 @@
     @utility btn { @apply inline-block cursor-pointer rounded-lg px-4 py-2.5 text-center text-[15px] font-semibold; }
     @utility wrap { @apply mx-auto max-w-5xl px-4; }
   </style>
-  <title>Pemantau Harga Beras Medium Indonesia</title>
+  <title>Harga Beras Medium Indonesia</title>
 </head>
 <body class="group bg-bg font-sans text-ink">
   <nav class="border-b border-line bg-surface">
     <div class="wrap flex h-14 items-center justify-between gap-3">
-      <a href="#beranda" class="flex items-center gap-2 font-extrabold whitespace-nowrap"><img src="logo.png" alt="Logo Pantau Beras" class="size-8 object-contain"></span>Pantau Beras</a>
+      <a href="#beranda" class="flex items-center gap-2 font-extrabold whitespace-nowrap"><img src="logo.png" alt="" class="size-8 object-contain">Data Beras</a>
       <div class="flex items-center gap-3 text-sm font-semibold sm:gap-4">
         <a href="#beranda" class="hidden sm:inline">Beranda</a>
-        <a href="#aplikasi" class="rounded-lg bg-accent px-3 py-1 whitespace-nowrap text-onaccent">Buka aplikasi</a>
+        <a href="#dasbor" class="rounded-lg bg-accent px-3 py-1 whitespace-nowrap text-onaccent">Buka dasbor</a>
       </div>
     </div>
   </nav>
 
-  <!-- Landing page (di luar TODO) -->
-  <div id="beranda" class="group-has-[#aplikasi:target]:hidden">
+  <!-- Landing page ( TAMBAHAN ) -->
+  <div id="beranda" class="group-has-[#dasbor:target]:hidden">
     <section class="bg-soft">
       <div class="wrap grid items-center gap-10 py-12 sm:py-20 md:grid-cols-2">
         <div>
           <h1 class="text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">Harga beras medium di provinsi Anda, bulan demi bulan</h1>
-          <p class="mt-4 text-muted sm:text-lg">Lihat tren harga, perubahan harga dari awal ke akhir rentang, dan seberapa lengkap data pasarnya. Berdasarkan dataset WFP / HDX.</p>
-          <a href="#aplikasi" class="btn mt-6 bg-accent text-onaccent">Mulai pantau harga</a>
+          <p class="mt-4 text-muted sm:text-lg">Lihat tren harga, perubahan harga dari awal ke akhir rentang, dan data pasarnya. Berdasarkan dataset WFP / HDX.</p>
+          <a href="#dasbor" class="btn mt-6 bg-accent text-onaccent">Mulai pantau harga</a>
         </div>
         <div class="card p-5">
           <p class="text-sm font-semibold">Contoh tren 12 bulan (simulasi)</p>
@@ -74,12 +74,12 @@
     <section class="bg-accent text-onaccent">
       <div class="wrap flex flex-col justify-between gap-4 py-12 sm:flex-row sm:items-center">
         <div><h2 class="text-2xl font-bold">Siap memantau harga?</h2><p class="mt-1">Pilih provinsi dan rentang bulan.</p></div>
-        <a href="#aplikasi" class="btn bg-surface text-ink">Buka aplikasi</a>
+        <a href="#dasbor" class="btn bg-surface text-ink">Buka dasbor</a>
       </div>
     </section>
   </div>
 
-  <div id="aplikasi" class="hidden group-has-[#aplikasi:target]:block">
+  <div id="dasbor" class="hidden group-has-[#dasbor:target]:block">
     <!-- TODO (Sesi 2–3): <header> berisi judul aplikasi + keterangan "data historis WFP/HDX, bukan harga hari ini" -->
     <header class="bg-accent text-onaccent">
       <div class="wrap py-8">
@@ -105,7 +105,8 @@
       <p id="pesan-awal" class="card p-6 text-center text-muted">Silakan pilih provinsi dan rentang bulan untuk melihat data harga.</p>
 
       <div id="hasil" class="hidden space-y-4">
-      <!-- TODO (Sesi 4–6): tempat ringkasan persen perubahan beras medium (atau "tidak dapat dihitung") -->
+
+     <!-- TODO (Sesi 4–6): tempat ringkasan persen perubahan beras medium (atau "tidak dapat dihitung") -->
       <section class="grid gap-3 sm:grid-cols-3">
         <div class="card p-4"><p class="lbl">Perubahan harga</p><p id="persen" class="text-2xl font-extrabold">—%</p></div>
         <div class="card p-4"><p class="lbl">Harga per kg (awal → akhir)</p><p id="harga" class="text-xl font-extrabold">Rp — → Rp —</p></div>
