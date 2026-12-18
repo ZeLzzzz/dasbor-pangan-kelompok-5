@@ -22,64 +22,20 @@
     @utility btn { @apply inline-block cursor-pointer rounded-lg px-4 py-2.5 text-center text-[15px] font-semibold; }
     @utility wrap { @apply mx-auto max-w-5xl px-4; }
   </style>
-  <title>Harga Beras Medium Indonesia</title>
+  <title>Pemantau Harga Beras Medium Indonesia</title>
 </head>
-<body class="group bg-bg font-sans text-ink">
+<body class="bg-bg font-sans text-ink">
   <nav class="border-b border-line bg-surface">
     <div class="wrap flex h-14 items-center justify-between gap-3">
-      <a href="#beranda" class="flex items-center gap-2 font-extrabold whitespace-nowrap"><img src="logo.png" alt="" class="size-8 object-contain">Data Beras</a>
+      <a href="index.html" class="flex items-center gap-2 font-extrabold whitespace-nowrap"><img src="logo.png" alt="" class="size-8 object-contain">Data Beras</a>
       <div class="flex items-center gap-3 text-sm font-semibold sm:gap-4">
-        <a href="#beranda" class="hidden sm:inline">Beranda</a>
-        <a href="#dasbor" class="rounded-lg bg-accent px-3 py-1 whitespace-nowrap text-onaccent">Buka dasbor</a>
+        <a href="index.html" class="hidden sm:inline">Beranda</a>
+        <a href="dasbor.html" class="rounded-lg bg-accent px-3 py-1 whitespace-nowrap text-onaccent">Buka dasbor</a>
       </div>
     </div>
   </nav>
 
-  <!-- Landing page ( TAMBAHAN ) -->
-  <div id="beranda" class="group-has-[#dasbor:target]:hidden">
-    <section class="bg-soft">
-      <div class="wrap grid items-center gap-10 py-12 sm:py-20 md:grid-cols-2">
-        <div>
-          <h1 class="text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">Harga beras medium di provinsi Anda, bulan demi bulan</h1>
-          <p class="mt-4 text-muted sm:text-lg">Lihat tren harga, perubahan harga dari awal ke akhir rentang, dan data pasarnya. Berdasarkan dataset WFP / HDX.</p>
-          <a href="#dasbor" class="btn mt-6 bg-accent text-onaccent">Mulai pantau harga</a>
-        </div>
-        <div class="card p-5">
-          <p class="text-sm font-semibold">Contoh tren 12 bulan (simulasi)</p>
-          <div class="mt-4 flex h-48 items-end gap-1.5 *:flex-1 *:rounded-t *:bg-mid" aria-hidden="true">
-            <i class="h-[40%]"></i><i class="h-[44%]"></i><i class="h-[47%]"></i><i class="h-[45%]"></i><i class="h-[30%] border-2 border-dashed border-line bg-transparent!"></i><i class="h-[52%]"></i><i class="h-[55%]"></i><i class="h-[58%]"></i><i class="h-[57%]"></i><i class="h-[62%]"></i><i class="h-[66%]"></i><i class="h-[72%] bg-accent!"></i>
-          </div>
-          <p class="mt-3 text-xs text-muted">Bulan tanpa data ditandai garis putus-putus dan tidak dihitung sebagai nol.</p>
-        </div>
-      </div>
-    </section>
-    <section class="wrap py-12">
-      <h2 class="text-2xl font-bold">Yang bisa Anda lihat</h2>
-      <div class="mt-6 grid gap-8 sm:grid-cols-3">
-        <div class="border-l-4 border-accent pl-4"><h3 class="font-bold">Tren per bulan</h3><p class="mt-1 text-sm text-muted">Grafik harga rata-rata per bulan, lengkap dengan tabel rincian.</p></div>
-        <div class="border-l-4 border-mid pl-4"><h3 class="font-bold">Cakupan data jelas</h3><p class="mt-1 text-sm text-muted">Jumlah pasar yang terdata ditampilkan dengan label cakupan.</p></div>
-        <div class="border-l-4 border-line pl-4"><h3 class="font-bold">Daftar pantauan pribadi</h3><p class="mt-1 text-sm text-muted">Simpan provinsi prioritas beserta catatan dan status.</p></div>
-      </div>
-    </section>
-    <section class="bg-soft">
-      <div class="wrap py-12">
-        <h2 class="text-2xl font-bold">Cara menggunakan</h2>
-        <ol class="mt-6 grid gap-8 sm:grid-cols-3">
-          <li><span class="text-3xl font-extrabold text-accent">1</span><p class="font-bold">Pilih provinsi</p><p class="text-sm text-muted">Tentukan wilayah yang ingin Anda lihat.</p></li>
-          <li><span class="text-3xl font-extrabold text-accent">2</span><p class="font-bold">Tentukan rentang bulan</p><p class="text-sm text-muted">Isi bulan awal dan akhir, lalu klik Tampilkan.</p></li>
-          <li><span class="text-3xl font-extrabold text-accent">3</span><p class="font-bold">Baca hasilnya</p><p class="text-sm text-muted">Periksa ringkasan, grafik, dan tabel.</p></li>
-        </ol>
-      </div>
-    </section>
-    <section class="bg-accent text-onaccent">
-      <div class="wrap flex flex-col justify-between gap-4 py-12 sm:flex-row sm:items-center">
-        <div><h2 class="text-2xl font-bold">Siap memantau harga?</h2><p class="mt-1">Pilih provinsi dan rentang bulan.</p></div>
-        <a href="#dasbor" class="btn bg-surface text-ink">Buka dasbor</a>
-      </div>
-    </section>
-  </div>
-
-  <div id="dasbor" class="hidden group-has-[#dasbor:target]:block">
+  <div id="dasbor">
     <!-- TODO (Sesi 2–3): <header> berisi judul aplikasi + keterangan "data historis WFP/HDX, bukan harga hari ini" -->
     <header class="bg-accent text-onaccent">
       <div class="wrap py-8">
@@ -190,7 +146,7 @@
     <p id="mText" class="mt-2 text-sm">Apakah Anda yakin ingin menghapus provinsi ini?</p>
     <div class="mt-4 flex justify-end gap-2">
       <button id="mNo" type="button" popovertarget="modal" class="btn card">Batal</button>
-      <!-- FE logic: modal menutup sendiri lewat popovertarget, cukup pasang klik untuk menghapus datanya -->
+      <!-- FE logic: modal nutup sendiri lewat popovertarget, pasang klik buat hapus datanya -->
       <button id="mYes" type="button" popovertarget="modal" class="btn bg-red-700 text-white">Hapus</button>
     </div>
   </div>
