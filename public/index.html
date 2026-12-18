@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,18 +22,75 @@
     @utility btn { @apply inline-block cursor-pointer rounded-lg px-4 py-2.5 text-center text-[15px] font-semibold; }
     @utility wrap { @apply mx-auto max-w-5xl px-4; }
   </style>
-  <title>Pemantau Harga Beras Medium Indonesia</title>
+  <title>Harga Beras Medium Indonesia</title>
 </head>
 <body class="bg-bg font-sans text-ink">
   <nav class="border-b border-line bg-surface">
     <div class="wrap flex h-14 items-center justify-between gap-3">
-      <a href="index.html" class="flex items-center gap-2 font-extrabold whitespace-nowrap"><img src="logo.png" alt="" class="size-8 object-contain">Data Beras</a>
+      <a href="#beranda" class="flex items-center gap-2 font-extrabold whitespace-nowrap"><img src="logo.png" alt="" class="size-8 object-contain">Data Beras</a>
       <div class="flex items-center gap-3 text-sm font-semibold sm:gap-4">
-        <a href="index.html" class="hidden sm:inline">Beranda</a>
-        <a href="dasbor.html" class="rounded-lg bg-accent px-3 py-1 whitespace-nowrap text-onaccent">Buka dasbor</a>
+        <a href="#beranda" class="hidden sm:inline">Beranda</a>
+        <a href="#dasbor" class="rounded-lg bg-accent px-3 py-1 whitespace-nowrap text-onaccent">Buka dasbor</a>
       </div>
     </div>
   </nav>
+
+  <!-- Landing page ( TAMBAHAN ) -->
+  <div id="beranda">
+    <section class="bg-soft">
+      <div class="wrap grid items-center gap-10 py-12 sm:py-20 md:grid-cols-2">
+        <div>
+          <h1 class="text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">Harga beras medium di provinsi Anda, bulan demi bulan</h1>
+          <p class="mt-4 text-muted sm:text-lg">Lihat tren harga, perubahan harga dari awal ke akhir rentang, dan data pasarnya. Berdasarkan dataset WFP / HDX.</p>
+          <a href="#dasbor" class="btn mt-6 bg-accent text-onaccent">Mulai pantau harga</a>
+        </div>
+        <div class="card p-5">
+          <p class="text-sm font-semibold">Contoh tren 12 bulan (simulasi)</p>
+          <div class="mt-4 flex h-48 items-end gap-1.5" aria-hidden="true">
+            <div class="h-[40%] flex-1 rounded-t bg-mid"></div>
+            <div class="h-[44%] flex-1 rounded-t bg-mid"></div>
+            <div class="h-[47%] flex-1 rounded-t bg-mid"></div>
+            <div class="h-[45%] flex-1 rounded-t bg-mid"></div>
+            <!-- bulan tanpa data: garis putus-putus -->
+            <div class="h-[30%] flex-1 rounded-t border-2 border-dashed border-line"></div>
+            <div class="h-[52%] flex-1 rounded-t bg-mid"></div>
+            <div class="h-[55%] flex-1 rounded-t bg-mid"></div>
+            <div class="h-[58%] flex-1 rounded-t bg-mid"></div>
+            <div class="h-[57%] flex-1 rounded-t bg-mid"></div>
+            <div class="h-[62%] flex-1 rounded-t bg-mid"></div>
+            <div class="h-[66%] flex-1 rounded-t bg-mid"></div>
+            <!-- bulan terakhir: warna lebih gelap -->
+            <div class="h-[72%] flex-1 rounded-t bg-accent"></div>
+          </div>
+          <p class="mt-3 text-xs text-muted">Bulan tanpa data ditandai garis putus-putus dan tidak dihitung sebagai nol.</p>
+        </div>
+      </div>
+    </section>
+    <section class="wrap py-12">
+      <h2 class="text-2xl font-bold">Yang bisa Anda lihat</h2>
+      <div class="mt-6 grid gap-8 sm:grid-cols-3">
+        <div class="border-l-4 border-accent pl-4"><h3 class="font-bold">Tren per bulan</h3><p class="mt-1 text-sm text-muted">Grafik harga rata-rata per bulan, lengkap dengan tabel rincian.</p></div>
+        <div class="border-l-4 border-mid pl-4"><h3 class="font-bold">Cakupan data jelas</h3><p class="mt-1 text-sm text-muted">Jumlah pasar yang terdata ditampilkan dengan label cakupan.</p></div>
+        <div class="border-l-4 border-line pl-4"><h3 class="font-bold">Daftar pantauan pribadi</h3><p class="mt-1 text-sm text-muted">Simpan provinsi prioritas beserta catatan dan status.</p></div>
+      </div>
+    </section>
+    <section class="bg-soft">
+      <div class="wrap py-12">
+        <h2 class="text-2xl font-bold">Cara menggunakan</h2>
+        <ol class="mt-6 grid gap-8 sm:grid-cols-3">
+          <li><span class="text-3xl font-extrabold text-accent">1</span><p class="font-bold">Pilih provinsi</p><p class="text-sm text-muted">Tentukan wilayah yang ingin Anda lihat.</p></li>
+          <li><span class="text-3xl font-extrabold text-accent">2</span><p class="font-bold">Tentukan rentang bulan</p><p class="text-sm text-muted">Isi bulan awal dan akhir, lalu klik Tampilkan.</p></li>
+          <li><span class="text-3xl font-extrabold text-accent">3</span><p class="font-bold">Baca hasilnya</p><p class="text-sm text-muted">Periksa ringkasan, grafik, dan tabel.</p></li>
+        </ol>
+      </div>
+    </section>
+    <section class="bg-accent text-onaccent">
+      <div class="wrap flex flex-col justify-between gap-4 py-12 sm:flex-row sm:items-center">
+        <div><h2 class="text-2xl font-bold">Siap memantau harga?</h2><p class="mt-1">Pilih provinsi dan rentang bulan.</p></div>
+        <a href="#dasbor" class="btn bg-surface text-ink">Buka dasbor</a>
+      </div>
+    </section>
+  </div>
 
   <div id="dasbor">
     <!-- TODO (Sesi 2–3): <header> berisi judul aplikasi + keterangan "data historis WFP/HDX, bukan harga hari ini" -->
@@ -48,7 +105,6 @@
     <main class="wrap space-y-4 py-6">
       <!-- TODO (Sesi 2–3): form pilih provinsi dan periode (bulan dari–sampai); setiap input punya <label> -->
       <h2 class="text-xl font-bold">Cari dan analisis harga</h2>
-      <!-- FE logic: tombol sudah type="submit"; pakai addEventListener("submit") + preventDefault() -->
       <form id="fCari" class="card grid items-end gap-4 p-4 sm:grid-cols-4">
         <div><label class="lbl" for="sProv">Provinsi</label><select id="sProv" class="field"><option value="">Pilih provinsi</option><option>Aceh</option><option>Bali</option><option>Bangka Belitung</option><option>Banten</option><option>Bengkulu</option><option>DI Yogyakarta</option><option>DKI Jakarta</option><option>Gorontalo</option><option>Jambi</option><option>Jawa Barat</option><option>Jawa Tengah</option><option>Jawa Timur</option><option>Kalimantan Barat</option><option>Kalimantan Selatan</option><option>Kalimantan Tengah</option><option>Kalimantan Timur</option><option>Kalimantan Utara</option><option>Kepulauan Riau</option><option>Lampung</option><option>Maluku</option><option>Maluku Utara</option><option>Nusa Tenggara Barat</option><option>Nusa Tenggara Timur</option><option>Papua</option><option>Papua Barat</option><option>Riau</option><option>Sulawesi Barat</option><option>Sulawesi Selatan</option><option>Sulawesi Tengah</option><option>Sulawesi Tenggara</option><option>Sulawesi Utara</option><option>Sumatera Barat</option><option>Sumatera Selatan</option><option>Sumatera Utara</option></select></div>
         <div><label class="lbl" for="sFrom">Dari bulan</label><input id="sFrom" type="month" min="2020-01" max="2024-12" class="field"></div>
@@ -66,10 +122,9 @@
       <section class="grid gap-3 sm:grid-cols-3">
         <div class="card p-4"><p class="lbl">Perubahan harga</p><p id="persen" class="text-2xl font-extrabold">—%</p></div>
         <div class="card p-4"><p class="lbl">Harga per kg (awal → akhir)</p><p id="harga" class="text-xl font-extrabold">Rp — → Rp —</p></div>
-        <div class="card p-4"><p class="lbl">Jumlah pasar</p><p id="pasar" class="text-2xl font-extrabold">—</p><!-- FE logic: ganti teks dan warna label ini lewat #cakupan (hijau = Cakupan baik, kuning = Cakupan terbatas) --><span id="cakupan" class="rounded-full bg-green-100 px-2.5 text-xs font-bold text-green-900">Cakupan data</span></div>
+        <div class="card p-4"><p class="lbl">Jumlah pasar</p><p id="pasar" class="text-2xl font-extrabold">—</p><span id="cakupan" class="rounded-full bg-green-100 px-2.5 text-xs font-bold text-green-900">Cakupan data</span></div>
       </section>
 
-      <!-- FE logic: gambar grafik di canvas #cv memakai Chart.js (CDN sudah dipasang di bawah) -->
       <section class="card p-4">
         <h3 class="mb-2 font-bold">Tren harga rata-rata per bulan</h3>
         <div id="grafik" class="relative h-70">
@@ -106,7 +161,6 @@
       <section class="border-t border-line pt-8">
         <h2 class="mb-5 text-2xl font-bold">Provinsi yang saya pantau</h2>
         <div class="grid items-start gap-5 md:grid-cols-[minmax(0,380px)_1fr]">
-          <!-- FE logic: tombol sudah type="submit"; pakai addEventListener("submit") + preventDefault() -->
           <form id="fPantau" class="card space-y-4 p-5">
             <h3 id="fTitle" class="text-lg font-semibold">Tambah Pantauan</h3>
             <div><label class="lbl" for="pProv">Provinsi</label><select id="pProv" class="field"><option value="">-- Pilih Provinsi --</option><option>Aceh</option><option>Bali</option><option>Bangka Belitung</option><option>Banten</option><option>Bengkulu</option><option>DI Yogyakarta</option><option>DKI Jakarta</option><option>Gorontalo</option><option>Jambi</option><option>Jawa Barat</option><option>Jawa Tengah</option><option>Jawa Timur</option><option>Kalimantan Barat</option><option>Kalimantan Selatan</option><option>Kalimantan Tengah</option><option>Kalimantan Timur</option><option>Kalimantan Utara</option><option>Kepulauan Riau</option><option>Lampung</option><option>Maluku</option><option>Maluku Utara</option><option>Nusa Tenggara Barat</option><option>Nusa Tenggara Timur</option><option>Papua</option><option>Papua Barat</option><option>Riau</option><option>Sulawesi Barat</option><option>Sulawesi Selatan</option><option>Sulawesi Tengah</option><option>Sulawesi Tenggara</option><option>Sulawesi Utara</option><option>Sumatera Barat</option><option>Sumatera Selatan</option><option>Sumatera Utara</option></select></div>
@@ -146,7 +200,6 @@
     <p id="mText" class="mt-2 text-sm">Apakah Anda yakin ingin menghapus provinsi ini?</p>
     <div class="mt-4 flex justify-end gap-2">
       <button id="mNo" type="button" popovertarget="modal" class="btn card">Batal</button>
-      <!-- FE logic: modal nutup sendiri lewat popovertarget, pasang klik buat hapus datanya -->
       <button id="mYes" type="button" popovertarget="modal" class="btn bg-red-700 text-white">Hapus</button>
     </div>
   </div>
