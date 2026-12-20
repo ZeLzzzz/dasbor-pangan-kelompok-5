@@ -198,22 +198,42 @@ function buatUrlHarga({ komoditas, provinsi, dari, sampai }) {
   const params = new URLSearchParams();
   params.set("komoditas", komoditas);
   params.set("provinsi", provinsi);
-  if (dari && sampai) {
-    params.set("periode", `${dari}:${sampai}`);
-    params.set("dari", dari);
-    params.set("sampai", sampai);
+
+  const periode = dari && sampai
+    ? `${dari}:${sampai}`
+    : (dari || sampai || "").trim();
+
+  if (periode) {
+    params.set("periode", periode);
   }
+
   return `api/harga?${params.toString()}`;
 }
 
-function renderChart(rows) {
+function renderChart(payload) {
   if (!ui.cv || typeof Chart === "undefined") return;
   if (chartInstance) chartInstance.destroy();
 
-  const labels = rows.map((r) => String(r.bulan ?? ""));
-  const values = rows.map((r) =>
-    typeof r.rata_rata === "number" && Number.isFinite(r.rata_rata) ? r.rata_rata : null
-  );
+  const rows = Array.isArray(payload?.data) ? payload.data : [];
+  const bulanKosong = Array.isArray(payload?.bulan_tanpa_data) ? payload.bulan_tanpa_data : [];
+
+  const petaHarga = new Map();
+  for (const r of rows) {
+    if (r?.bulan) {
+      const val = typeof r.rata_rata === "number" && Number.isFinite(r.rata_rata) ? r.rata_rata : null;
+      petaHarga.set(String(r.bulan), val);
+    }
+  }
+
+  for (const bln of bulanKosong) {
+    const namaBulan = typeof bln === "string" ? bln : bln?.bulan;
+    if (namaBulan && !petaHarga.has(String(namaBulan))) {
+      petaHarga.set(String(namaBulan), null);
+    }
+  }
+
+  const labels = Array.from(petaHarga.keys()).sort();
+  const values = labels.map((label) => petaHarga.get(label) ?? null);
 
   chartInstance = new Chart(ui.cv.getContext("2d"), {
     type: "line",
@@ -223,7 +243,7 @@ function renderChart(rows) {
         {
           label: "Rata-rata harga/kg (Rp)",
           data: values,
-          spanGaps: true,
+          spanGaps: false,
           borderWidth: 2,
           tension: 0.25,
         },
@@ -254,8 +274,17 @@ function renderTabel(rows) {
         : "—";
 
     const tdPasar = document.createElement("td");
-    const jmlPasar = row.n_pasar_panel ?? row.n_pasar;
-    tdPasar.textContent = jmlPasar !== undefined && jmlPasar !== null ? String(jmlPasar) : "—";
+    const adaPasar = row.n_pasar !== undefined && row.n_pasar !== null;
+    const adaPanel = row.n_pasar_panel !== undefined && row.n_pasar_panel !== null;
+    if (adaPasar && adaPanel) {
+      tdPasar.textContent = `${row.n_pasar} dari ${row.n_pasar_panel}`;
+    } else if (adaPasar) {
+      tdPasar.textContent = String(row.n_pasar);
+    } else if (adaPanel) {
+      tdPasar.textContent = String(row.n_pasar_panel);
+    } else {
+      tdPasar.textContent = "—";
+    }
 
     tr.append(tdBulan, tdHarga, tdPasar);
     ui.tabel.appendChild(tr);
@@ -264,59 +293,63 @@ function renderTabel(rows) {
 
 function renderHasil(payload) {
   const rows = Array.isArray(payload?.data) ? payload.data : [];
-  const ps = payload?.pasar_sama ?? {};
+  const ps = payload?.pasar_sama ?? null;
   const validRows = rows.filter(
     (r) => typeof r.rata_rata === "number" && Number.isFinite(r.rata_rata)
   );
 
-  const awal =
-    typeof ps.rata_awal === "number" && Number.isFinite(ps.rata_awal)
+  const rataAwal =
+    ps && typeof ps.rata_awal === "number" && Number.isFinite(ps.rata_awal)
       ? ps.rata_awal
-      : validRows[0]?.rata_rata;
+      : null;
 
-  const akhir =
-    typeof ps.rata_akhir === "number" && Number.isFinite(ps.rata_akhir)
+  const rataAkhir =
+    ps && typeof ps.rata_akhir === "number" && Number.isFinite(ps.rata_akhir)
       ? ps.rata_akhir
-      : validRows.at(-1)?.rata_rata;
+      : null;
+
+  const persenServer =
+    payload?.persen_perubahan !== null &&
+    payload?.persen_perubahan !== undefined &&
+    Number.isFinite(Number(payload.persen_perubahan))
+      ? Number(payload.persen_perubahan)
+      : null;
 
   if (ui.persen) {
-    const pctBackend =
-      typeof payload?.persen_perubahan === "number" && Number.isFinite(payload.persen_perubahan)
-        ? payload.persen_perubahan
-        : null;
+    const bisaHitung =
+      ps !== null &&
+      rataAwal !== null &&
+      rataAwal !== 0 &&
+      rataAkhir !== null &&
+      persenServer !== null;
 
-    const pct =
-      pctBackend !== null
-        ? pctBackend
-        : typeof awal === "number" && typeof akhir === "number" && awal !== 0
-          ? ((akhir - awal) / awal) * 100
-          : null;
-
-    if (pct !== null) {
-      const tanda = pct > 0 ? "+" : "";
-      ui.persen.textContent = `${tanda}${pct.toFixed(2)}%`;
+    if (bisaHitung) {
+      const tanda = persenServer > 0 ? "+" : "";
+      ui.persen.textContent = `${tanda}${persenServer.toFixed(2)}%`;
     } else {
       ui.persen.textContent = "tidak dapat dihitung";
     }
   }
 
   if (ui.harga) {
-    ui.harga.textContent = `${formatRupiah(awal)} → ${formatRupiah(akhir)}`;
+    ui.harga.textContent = `${formatRupiah(rataAwal)} → ${formatRupiah(rataAkhir)}`;
   }
 
   if (ui.pasar) {
     const jmlPasar =
-      ps.n_pasar ?? ps.jumlah_pasar ?? validRows.at(-1)?.n_pasar_panel ?? validRows.at(-1)?.n_pasar;
+      ps?.n_pasar ?? ps?.jumlah_pasar ?? validRows.at(-1)?.n_pasar ?? validRows.at(-1)?.n_pasar_panel;
     ui.pasar.textContent = jmlPasar !== undefined && jmlPasar !== null ? String(jmlPasar) : "—";
   }
 
   if (ui.cakupan) {
-    const cakupanRow = rows.find((r) => r.cakupan)?.cakupan ?? payload?.cakupan ?? "";
-    const isBaik =
-      String(cakupanRow).toLowerCase() === "baik" ||
-      String(cakupanRow).toLowerCase() === "hijau";
+    const rawCakupan = rows.find((r) => r.cakupan !== undefined && r.cakupan !== null)?.cakupan ?? payload?.cakupan;
+    const nilaiCakupan = Number(rawCakupan);
+    const isBaik = Number.isFinite(nilaiCakupan) && nilaiCakupan >= 0.8;
+
     ui.cakupan.textContent = isBaik ? "Cakupan baik" : "Cakupan terbatas";
     ui.cakupan.dataset.cakupan = isBaik ? "hijau" : "kuning";
+    ui.cakupan.classList.remove("text-green-600", "text-yellow-600");
+    ui.cakupan.classList.add(isBaik ? "text-green-600" : "text-yellow-600");
   }
 
   if (ui.terakhir) {
@@ -331,7 +364,7 @@ function renderHasil(payload) {
   }
 
   renderTabel(rows);
-  renderChart(rows);
+  renderChart(payload);
 }
 
 async function ambilDataHarga(queryObj) {
@@ -402,7 +435,7 @@ async function muatPantauan() {
   if (!ui.daftar) return;
   try {
     const res = await fetch("api/pantauan");
-    if (!res.ok) throw new Error("Gagal memuat pantauan.");
+    if (!res.ok) throw new Error(`Gagal memuat pantauan (status ${res.status}).`);
     const data = await res.json();
     const items = Array.isArray(data) ? data : Array.isArray(data?.items) ? data.items : [];
 
@@ -470,9 +503,9 @@ async function muatPantauan() {
       li.append(topDiv, pCatatan, actionDiv);
       ui.daftar.appendChild(li);
     }
-  } catch (_) {
+  } catch (err) {
     if (ui.pantauKosong) {
-      ui.pantauKosong.textContent = "Belum ada provinsi yang dipantau.";
+      ui.pantauKosong.textContent = err?.message || "Gagal memuat data pantauan dari server.";
       setHidden(ui.pantauKosong, false);
     }
   }
