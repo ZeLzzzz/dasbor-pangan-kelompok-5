@@ -1,6 +1,6 @@
 import express from 'express';
-import { KOMODITAS, PROVINSI, BULAN, SUMBER, ambilHarga, parsePeriode } from '../lib/harga.js';
-import { hitungPersenPerubahan } from './hitung.js';
+import { KOMODITAS, PROVINSI, BULAN, SUMBER, ambilHarga, } from '../lib/harga.js';
+import { hitungPersenPerubahan, parsePeriode } from './hitung.js';
 
 export const app = express();
 app.use(express.json());
@@ -9,7 +9,7 @@ const KOMODITAS_DIDUKUNG = 'beras-medium';
 const SET_KOMODITAS = new Set(KOMODITAS.map((item) => item.id));
 const SET_PROVINSI = new Set(PROVINSI.map((item) => item.id));
 
-// Contoh route: daftar id komoditas, provinsi, dan bulan untuk mengisi form.
+// Route: daftar id komoditas, provinsi, dan bulan untuk mengisi form.
 app.get('/api/referensi', (req, res) => {
   res.json({ komoditas: KOMODITAS, provinsi: PROVINSI, bulan: BULAN, sumber: SUMBER });
 });
@@ -47,7 +47,7 @@ app.get('/api/harga', (req, res) => {
     return res.status(200).json({
       ...hasil,
       persen_perubahan: persenPerubahan,
-      SUMBER
+      sumber: SUMBER
     });
   } catch (err) {
     console.error(err);
