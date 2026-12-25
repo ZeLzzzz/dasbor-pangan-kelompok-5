@@ -1,5 +1,6 @@
 import express from 'express';
-import { KOMODITAS, PROVINSI, BULAN, SUMBER } from '../lib/harga.js';
+import { KOMODITAS, PROVINSI, BULAN, SUMBER, ambilHarga, parsePeriode } from '../lib/harga.js';
+import { hitungPersenPerubahan } from './hitung.js';
 
 export const app = express();
 app.use(express.json());
@@ -53,14 +54,6 @@ app.get('/api/harga', (req, res) => {
     return res.status(500).json({ error: 'Terjadi kesalahan pada server.' });
   }
 });
-
-// TODO kelompok (Sesi 7): GET /api/harga?komoditas=…&provinsi=…&periode=YYYY-MM:YYYY-MM
-//   - Komoditas tidak dikenal (mutu lain) -> 400 dengan pesan "mutu lain tidak dicampur".
-//   - Provinsi tidak dikenal, periode salah format, atau bulan awal setelah bulan akhir -> 400.
-//   - Ambil data dengan ambilHarga() dari ../lib/harga.js (sudah berisi pasar_sama dan volatilitas).
-//   - Hitung persen perubahan dengan fungsi buatan kelompok, misalnya di server/hitung.js,
-//     dari pasar_sama.rata_awal dan pasar_sama.rata_akhir. Nol atau kosong -> null, bukan dibagi.
-//   - Kirim hasilnya sebagai JSON beserta SUMBER (atribusi).
 
 // TODO kelompok (Sesi 7–8): CRUD /api/pantauan
 //   - Simpan lewat createStore('pantauan') dari ../lib/adapter.js (lihat README).
