@@ -1,21 +1,59 @@
 import express from 'express';
-import { KOMODITAS, PROVINSI, BULAN, SUMBER } from '../lib/harga.js';
+import { KOMODITAS, PROVINSI, BULAN, SUMBER, ambilHarga, } from '../lib/harga.js';
+import { hitungPersenPerubahan, parsePeriode } from './hitung.js';
 
 export const app = express();
 app.use(express.json());
 
-// Contoh route: daftar id komoditas, provinsi, dan bulan untuk mengisi form.
+const KOMODITAS_DIDUKUNG = 'beras-medium';
+const SET_KOMODITAS = new Set(KOMODITAS.map((item) => item.id));
+const SET_PROVINSI = new Set(PROVINSI.map((item) => item.id));
+
+// Route: daftar id komoditas, provinsi, dan bulan untuk mengisi form.
 app.get('/api/referensi', (req, res) => {
   res.json({ komoditas: KOMODITAS, provinsi: PROVINSI, bulan: BULAN, sumber: SUMBER });
 });
 
-// TODO kelompok (Sesi 7): GET /api/harga?komoditas=…&provinsi=…&periode=YYYY-MM:YYYY-MM
-//   - Komoditas tidak dikenal (mutu lain) -> 400 dengan pesan "mutu lain tidak dicampur".
-//   - Provinsi tidak dikenal, periode salah format, atau bulan awal setelah bulan akhir -> 400.
-//   - Ambil data dengan ambilHarga() dari ../lib/harga.js (sudah berisi pasar_sama dan volatilitas).
-//   - Hitung persen perubahan dengan fungsi buatan kelompok, misalnya di server/hitung.js,
-//     dari pasar_sama.rata_awal dan pasar_sama.rata_akhir. Nol atau kosong -> null, bukan dibagi.
-//   - Kirim hasilnya sebagai JSON beserta SUMBER (atribusi).
+app.get('/api/harga', (req, res) => {
+  try {
+    const komoditas = String(req.query.komoditas ?? '').trim().toLowerCase();
+    const provinsi = String(req.query.provinsi ?? '').trim().toLowerCase();
+
+    if (!komoditas) {
+      return res.status(400).json({ error: 'Parameter komoditas wajib diisi.' });
+    }
+    if (!SET_KOMODITAS.has(komoditas) || komoditas !== KOMODITAS_DIDUKUNG) {
+      return res.status(400).json({ error: 'mutu lain tidak dicampur' });
+    }
+
+    if (!provinsi || !SET_PROVINSI.has(provinsi)) {
+      return res.status(400).json({ error: 'Provinsi tidak dikenal.' });
+    }
+
+    const cekPeriode = parsePeriode(req.query.periode);
+    if (!cekPeriode.valid) {
+      return res.status(400).json({ error: cekPeriode.pesan });
+    }
+
+    const hasil = ambilHarga({
+      komoditas,
+      provinsi,
+      ...(cekPeriode.dari ? { dari: cekPeriode.dari } : {}),
+      ...(cekPeriode.sampai ? { sampai: cekPeriode.sampai } : {})
+    });
+
+    const persenPerubahan = hitungPersenPerubahan(hasil.pasar_sama);
+
+    return res.status(200).json({
+      ...hasil,
+      persen_perubahan: persenPerubahan,
+      sumber: SUMBER
+    });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: 'Terjadi kesalahan pada server.' });
+  }
+});
 
 // TODO kelompok (Sesi 7–8): CRUD /api/pantauan
 //   - Simpan lewat createStore('pantauan') dari ../lib/adapter.js (lihat README).
