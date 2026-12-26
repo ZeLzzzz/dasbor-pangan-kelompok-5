@@ -403,114 +403,6 @@ async function ambilDataHarga(queryObj) {
   }
 }
 
-function resetFormPantau() {
-  editingId = null;
-  ui.fPantau?.reset();
-  if (ui.fTitle) ui.fTitle.textContent = "Tambah Pantauan";
-  if (ui.bSave) ui.bSave.textContent = "Simpan";
-  setHidden(ui.bCancel, true);
-  if (ui.ePantau) {
-    ui.ePantau.textContent = "";
-    setHidden(ui.ePantau, true);
-  }
-}
-
-function isiFormPantau(item) {
-  editingId = item.id;
-  if (ui.fTitle) ui.fTitle.textContent = "Ubah Pantauan";
-  if (ui.bSave) ui.bSave.textContent = "Perbarui";
-  setHidden(ui.bCancel, false);
-
-  if (ui.pProv) {
-    const idProv = resolveProvinsiId(item.provinsi);
-    ui.pProv.value = [...ui.pProv.options].some((o) => o.value === idProv)
-      ? idProv
-      : item.provinsi ?? "";
-  }
-  if (ui.pStatus) ui.pStatus.value = item.status ?? "";
-  if (ui.pNote) ui.pNote.value = item.catatan ?? "";
-}
-
-async function muatPantauan() {
-  if (!ui.daftar) return;
-  try {
-    const res = await fetch("api/pantauan");
-    if (!res.ok) throw new Error(`Gagal memuat pantauan (status ${res.status}).`);
-    const data = await res.json();
-    const items = Array.isArray(data) ? data : Array.isArray(data?.items) ? data.items : [];
-
-    [...ui.daftar.children].forEach((child) => {
-      if (child.id !== "pantau-kosong") child.remove();
-    });
-
-    if (items.length === 0) {
-      if (ui.pantauKosong) {
-        ui.pantauKosong.textContent = "Belum ada provinsi yang dipantau.";
-        setHidden(ui.pantauKosong, false);
-      }
-      return;
-    }
-
-    setHidden(ui.pantauKosong, true);
-
-    for (const item of items) {
-      const li = document.createElement("li");
-      li.className = "card p-4";
-
-      const topDiv = document.createElement("div");
-      topDiv.className = "flex justify-between gap-2";
-
-      const bProv = document.createElement("b");
-      bProv.textContent = resolveProvinsiLabel(item.provinsi);
-
-      const spanStatus = document.createElement("span");
-      spanStatus.className =
-        "rounded-full bg-amber-100 px-2.5 text-xs font-bold leading-6 text-amber-900";
-      spanStatus.textContent = String(item.status ?? "");
-
-      topDiv.append(bProv, spanStatus);
-
-      const pCatatan = document.createElement("p");
-      pCatatan.className = "mt-2 text-sm text-muted";
-      pCatatan.textContent = String(item.catatan ?? "");
-
-      const actionDiv = document.createElement("div");
-      actionDiv.className = "mt-4 flex justify-end gap-2 border-t border-line pt-3 text-xs font-semibold";
-
-      const btnUbah = document.createElement("button");
-      btnUbah.type = "button";
-      btnUbah.className = "card px-3 py-1";
-      btnUbah.textContent = "Ubah";
-      btnUbah.addEventListener("click", () => isiFormPantau(item));
-
-      const btnHapus = document.createElement("button");
-      btnHapus.type = "button";
-      btnHapus.className = "rounded-lg bg-red-100 px-3 py-1 text-red-900";
-      btnHapus.textContent = "Hapus";
-      btnHapus.addEventListener("click", () => {
-        pendingDeleteId = item.id;
-        if (ui.mText) {
-          ui.mText.textContent = `Apakah Anda yakin ingin menghapus pantauan ${resolveProvinsiLabel(item.provinsi)}?`;
-        }
-        if (typeof ui.modal?.showModal === "function") {
-          ui.modal.showModal();
-        } else if (typeof ui.modal?.showPopover === "function") {
-          ui.modal.showPopover();
-        }
-      });
-
-      actionDiv.append(btnUbah, btnHapus);
-      li.append(topDiv, pCatatan, actionDiv);
-      ui.daftar.appendChild(li);
-    }
-  } catch (err) {
-    if (ui.pantauKosong) {
-      ui.pantauKosong.textContent = err?.message || "Gagal memuat data pantauan dari server.";
-      setHidden(ui.pantauKosong, false);
-    }
-  }
-}
-
 ui.fCari?.addEventListener("submit", (event) => {
   event.preventDefault();
   const valid = validasiFormCari();
@@ -527,34 +419,169 @@ ui.retry?.addEventListener("click", () => {
   }
 });
 
+// === BAGIAN CRUD PROVINSI YANG SAYA PANTAU (VERSI BARU) ===
+
+const WARNA_STATUS = {
+  Normal: "bg-green-100 text-green-900",
+  Waspada: "bg-amber-100 text-amber-900",
+  Prioritas: "bg-red-100 text-red-900",
+};
+
+function tampilkanErrorPantau(pesan) {
+  if (!ui.ePantau) return;
+  ui.ePantau.textContent = pesan;
+  setHidden(ui.ePantau, false);
+}
+
+function sembunyikanErrorPantau() {
+  if (!ui.ePantau) return;
+  ui.ePantau.textContent = "";
+  setHidden(ui.ePantau, true);
+}
+
+function resetFormPantau() {
+  editingId = null;
+  ui.fPantau?.reset();
+  if (ui.fTitle) ui.fTitle.textContent = "Tambah Pantauan";
+  if (ui.bSave) ui.bSave.textContent = "Simpan";
+  setHidden(ui.bCancel, true);
+  sembunyikanErrorPantau();
+}
+
+function isiFormPantau(item) {
+  editingId = item.id;
+  if (ui.fTitle) ui.fTitle.textContent = "Ubah Pantauan";
+  if (ui.bSave) ui.bSave.textContent = "Simpan perubahan";
+  setHidden(ui.bCancel, false);
+  sembunyikanErrorPantau();
+
+  if (ui.pProv) {
+    const idProv = resolveProvinsiId(item.provinsi);
+    ui.pProv.value = [...ui.pProv.options].some((o) => o.value === idProv)
+      ? idProv
+      : item.provinsi ?? "";
+  }
+  if (ui.pStatus) ui.pStatus.value = item.status ?? "";
+  if (ui.pNote) ui.pNote.value = item.catatan ?? "";
+}
+
+async function muatPantauan() {
+  if (!ui.daftar) return;
+
+  try {
+    const res = await fetch("api/pantauan");
+    if (!res.ok) throw new Error(`Gagal memuat data (status ${res.status})`);
+    const data = await res.json();
+    const items = Array.isArray(data) ? data : data?.items ?? [];
+
+    // Bersihkan kartu lama selain #pantau-kosong
+    [...ui.daftar.children].forEach((el) => {
+      if (el.id !== "pantau-kosong") el.remove();
+    });
+
+    if (items.length === 0) {
+      if (ui.pantauKosong) {
+        ui.pantauKosong.textContent = "Belum ada provinsi yang dipantau.";
+        setHidden(ui.pantauKosong, false);
+      }
+      return;
+    }
+
+    setHidden(ui.pantauKosong, true);
+
+    for (const item of items) {
+      const li = document.createElement("li");
+      li.className = "card p-4";
+
+      const header = document.createElement("div");
+      header.className = "flex justify-between gap-2";
+
+      const namaProv = document.createElement("b");
+      namaProv.textContent = resolveProvinsiLabel(item.provinsi);
+
+      const badgeStatus = document.createElement("span");
+      const warna = WARNA_STATUS[item.status] || "bg-soft text-muted";
+      badgeStatus.className = `rounded-full px-2.5 text-xs font-bold leading-6 ${warna}`;
+      badgeStatus.textContent = String(item.status ?? "");
+
+      header.append(namaProv, badgeStatus);
+
+      // Wajib textContent agar aman
+      const catatanEl = document.createElement("p");
+      catatanEl.className = "mt-2 text-sm text-muted";
+      catatanEl.textContent = item.catatan ? String(item.catatan) : "-";
+
+      const actions = document.createElement("div");
+      actions.className = "mt-4 flex justify-end gap-2 border-t border-line pt-3 text-xs font-semibold";
+
+      const btnUbah = document.createElement("button");
+      btnUbah.type = "button";
+      btnUbah.className = "card px-3 py-1";
+      btnUbah.textContent = "Ubah";
+      btnUbah.addEventListener("click", () => isiFormPantau(item));
+
+      const btnHapus = document.createElement("button");
+      btnHapus.type = "button";
+      btnHapus.setAttribute("popovertarget", "modal");
+      btnHapus.className = "rounded-lg bg-red-100 px-3 py-1 text-red-900";
+      btnHapus.textContent = "Hapus";
+      btnHapus.addEventListener("click", () => {
+        pendingDeleteId = item.id;
+        if (ui.mText) {
+          ui.mText.textContent = `Apakah Anda yakin ingin menghapus ${resolveProvinsiLabel(item.provinsi)}?`;
+        }
+      });
+
+      actions.append(btnUbah, btnHapus);
+      li.append(header, catatanEl, actions);
+      ui.daftar.appendChild(li);
+    }
+  } catch (err) {
+    if (ui.pantauKosong) {
+      ui.pantauKosong.textContent = err?.message || "Gagal memuat daftar pantauan.";
+      setHidden(ui.pantauKosong, false);
+    }
+  }
+}
+
 ui.bCancel?.addEventListener("click", resetFormPantau);
 
 ui.mYes?.addEventListener("click", async () => {
   if (!pendingDeleteId) return;
-  const idHapus = pendingDeleteId;
+  const id = pendingDeleteId;
   pendingDeleteId = null;
 
   try {
-    const res = await fetch(`api/pantauan/${idHapus}`, { method: "DELETE" });
-    if (res.ok) {
-      if (editingId === idHapus) resetFormPantau();
-      muatPantauan();
+    const res = await fetch(`api/pantauan/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      tampilkanErrorPantau("Gagal menghapus data pantauan.");
+      return;
     }
-  } catch (_) {}
+    if (editingId === id) resetFormPantau();
+    muatPantauan();
+  } catch {
+    tampilkanErrorPantau("Gagal terhubung ke server.");
+  }
 });
 
 ui.fPantau?.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (ui.ePantau) {
-    ui.ePantau.textContent = "";
-    setHidden(ui.ePantau, true);
-  }
+  sembunyikanErrorPantau();
 
   const payload = {
     provinsi: resolveProvinsiId(ui.pProv?.value ?? ""),
     status: ui.pStatus?.value.trim() ?? "",
     catatan: ui.pNote?.value.trim() ?? "",
   };
+
+  if (!payload.provinsi) {
+    tampilkanErrorPantau("Pilih provinsi terlebih dahulu.");
+    return;
+  }
+  if (!payload.status) {
+    tampilkanErrorPantau("Pilih status terlebih dahulu.");
+    return;
+  }
 
   const url = editingId ? `api/pantauan/${editingId}` : "api/pantauan";
   const method = editingId ? "PUT" : "POST";
@@ -568,20 +595,14 @@ ui.fPantau?.addEventListener("submit", async (event) => {
     const data = await res.json().catch(() => ({}));
 
     if (!res.ok) {
-      if (ui.ePantau) {
-        ui.ePantau.textContent = data?.error || data?.message || "Validasi form pantauan gagal.";
-        setHidden(ui.ePantau, false);
-      }
+      tampilkanErrorPantau(data?.error || data?.message || "Gagal menyimpan data pantauan.");
       return;
     }
 
     resetFormPantau();
     muatPantauan();
-  } catch (err) {
-    if (ui.ePantau) {
-      ui.ePantau.textContent = err?.message || "Gagal menyimpan pantauan.";
-      setHidden(ui.ePantau, false);
-    }
+  } catch {
+    tampilkanErrorPantau("Gagal terhubung ke server.");
   }
 });
 

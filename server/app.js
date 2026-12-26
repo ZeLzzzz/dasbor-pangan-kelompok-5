@@ -1,5 +1,6 @@
 import express from 'express';
-import { KOMODITAS, PROVINSI, BULAN, SUMBER, ambilHarga, } from '../lib/harga.js';
+import { KOMODITAS, PROVINSI, BULAN, SUMBER, ambilHarga } from '../lib/harga.js';
+import { createStore } from '../lib/adapter.js';
 import { hitungPersenPerubahan, parsePeriode } from './hitung.js';
 
 export const app = express();
@@ -55,11 +56,96 @@ app.get('/api/harga', (req, res) => {
   }
 });
 
-// TODO kelompok (Sesi 7–8): CRUD /api/pantauan
-//   - Simpan lewat createStore('pantauan') dari ../lib/adapter.js (lihat README).
-//   - Field: provinsi, catatan, status. Validasi semuanya di server, jangan hanya di form.
-//   - GET /api/pantauan -> 200 berisi daftar.
-//   - POST -> 201 kalau berhasil; 400 + pesan per field kalau tidak valid (termasuk body kosong).
-//   - PUT /api/pantauan/:id -> 200; 400 kalau tidak valid; 404 kalau id tidak ada.
-//   - DELETE /api/pantauan/:id -> 204; 404 kalau id tidak ada.
-//   - Simpan hanya field yang diizinkan; jangan langsung menyimpan seluruh req.body.
+// === CRUD /api/pantauan ===
+const pantauanStore = createStore('pantauan');
+const ALLOWED_STATUS = ['Normal', 'Waspada', 'Prioritas'];
+
+function validatePantauan(body) {
+  const errors = {};
+
+  if (!body || typeof body !== 'object') {
+    return { errors: { body: 'Data tidak boleh kosong.' } };
+  }
+
+  const provinsi = typeof body.provinsi === 'string' ? body.provinsi.trim().toLowerCase() : '';
+  const status = typeof body.status === 'string' ? body.status.trim() : '';
+  const catatan = typeof body.catatan === 'string' ? body.catatan.trim() : '';
+
+  if (!provinsi || !SET_PROVINSI.has(provinsi)) {
+    errors.provinsi = 'Provinsi tidak dikenal atau wajib diisi.';
+  }
+  if (!status || !ALLOWED_STATUS.includes(status)) {
+    errors.status = 'Status harus Normal, Waspada, atau Prioritas.';
+  }
+  if (body.catatan !== undefined && typeof body.catatan !== 'string') {
+    errors.catatan = 'Catatan harus berupa teks.';
+  }
+
+  if (Object.keys(errors).length > 0) {
+    return { errors };
+  }
+
+  return { data: { provinsi, status, catatan } };
+}
+
+// 1. GET /api/pantauan -> 200 berisi daftar
+app.get('/api/pantauan', async (req, res) => {
+  try {
+    const items = await pantauanStore.list();
+    return res.status(200).json(items);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: 'Gagal mengambil daftar pantauan.' });
+  }
+});
+
+// 2. POST /api/pantauan -> 201 kalau berhasil; 400 kalau tidak valid
+app.post('/api/pantauan', async (req, res) => {
+  try {
+    const { errors, data } = validatePantauan(req.body);
+    if (errors) {
+      return res.status(400).json({ error: Object.values(errors)[0], fields: errors });
+    }
+
+    const created = await pantauanStore.create(data);
+    return res.status(201).json(created);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: 'Gagal menambahkan pantauan.' });
+  }
+});
+
+// 3. PUT /api/pantauan/:id -> 200; 400 kalau tidak valid; 404 kalau id tidak ada
+app.put('/api/pantauan/:id', async (req, res) => {
+  try {
+    const { errors, data } = validatePantauan(req.body);
+    if (errors) {
+      return res.status(400).json({ error: Object.values(errors)[0], fields: errors });
+    }
+
+    const updated = await pantauanStore.update(req.params.id, data);
+    if (!updated) {
+      return res.status(404).json({ error: 'Data pantauan tidak ditemukan.' });
+    }
+
+    return res.status(200).json(updated);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: 'Gagal mengubah pantauan.' });
+  }
+});
+
+// 4. DELETE /api/pantauan/:id -> 204; 404 kalau id tidak ada
+app.delete('/api/pantauan/:id', async (req, res) => {
+  try {
+    const deleted = await pantauanStore.remove(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ error: 'Data pantauan tidak ditemukan.' });
+    }
+
+    return res.status(204).end();
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: 'Gagal menghapus pantauan.' });
+  }
+});
