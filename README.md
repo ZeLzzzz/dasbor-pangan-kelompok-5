@@ -139,14 +139,12 @@ HTML, Tailwind CSS, JavaScript (DOM, fetch), Express.js, GitHub, Vercel.
 
 ## Anggota
 
-Setiap anggota mengisi barisnya sendiri lewat PR.
-
 | Nama | Peran | GitHub |
 |---|---|---|
-| _belum diisi_ | Frontend | |
-| _belum diisi_ | Backend | |
-| _belum diisi_ | Integrasi | |
-| _belum diisi_ | Pengujian | |
+| Valia Safakananda | Frontend UI | [@valiaasf](https://github.com/valiaasf) |
+| Safina Aurellia Ariani | Frontend logic harga | [@safinaaurellia](https://github.com/safinaaurellia) |
+| Tasya Indira | Backend harga dan pengujian | [@tasyao-0](https://github.com/tasyao-0) |
+| Muhammad Zhafran Shadiq | Fitur pantauan (CRUD) | [@muhammadzhafranshadiq-cell](https://github.com/muhammadzhafranshadiq-cell) |
 
 ## Pengumpulan
 

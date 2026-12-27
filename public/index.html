@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- TODO (Sesi 3): pasang Tailwind lewat CDN di sini -->
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style type="text/tailwindcss">
@@ -93,7 +92,6 @@
   </div>
 
   <div id="dasbor">
-    <!-- TODO (Sesi 2–3): <header> berisi judul aplikasi + keterangan "data historis WFP/HDX, bukan harga hari ini" -->
     <header class="bg-accent text-onaccent">
       <div class="wrap py-8">
         <h1 class="text-2xl font-extrabold tracking-tight sm:text-4xl">Pemantau Harga Beras Medium Indonesia</h1>
@@ -101,9 +99,7 @@
       </div>
     </header>
 
-    <!-- TODO (Sesi 3): layout tetap rapi di layar 360 px dan desktop (Tailwind sm:/md:) -->
     <main class="wrap space-y-4 py-6">
-      <!-- TODO (Sesi 2–3): form pilih provinsi dan periode (bulan dari–sampai); setiap input punya <label> -->
       <h2 class="text-xl font-bold">Cari dan analisis harga</h2>
       <form id="fCari" class="card grid items-end gap-4 p-4 sm:grid-cols-4">
         <div><label class="lbl" for="sProv">Provinsi</label><select id="sProv" class="field"><option value="">Pilih provinsi</option><option>Aceh</option><option>Bali</option><option>Bangka Belitung</option><option>Banten</option><option>Bengkulu</option><option>DI Yogyakarta</option><option>DKI Jakarta</option><option>Gorontalo</option><option>Jambi</option><option>Jawa Barat</option><option>Jawa Tengah</option><option>Jawa Timur</option><option>Kalimantan Barat</option><option>Kalimantan Selatan</option><option>Kalimantan Tengah</option><option>Kalimantan Timur</option><option>Kalimantan Utara</option><option>Kepulauan Riau</option><option>Lampung</option><option>Maluku</option><option>Maluku Utara</option><option>Nusa Tenggara Barat</option><option>Nusa Tenggara Timur</option><option>Papua</option><option>Papua Barat</option><option>Riau</option><option>Sulawesi Barat</option><option>Sulawesi Selatan</option><option>Sulawesi Tengah</option><option>Sulawesi Tenggara</option><option>Sulawesi Utara</option><option>Sumatera Barat</option><option>Sumatera Selatan</option><option>Sumatera Utara</option></select></div>
@@ -118,7 +114,6 @@
 
       <div id="hasil" class="hidden space-y-4">
 
-     <!-- TODO (Sesi 4–6): tempat ringkasan persen perubahan beras medium (atau "tidak dapat dihitung") -->
       <section class="grid gap-3 sm:grid-cols-3">
         <div class="card p-4"><p class="lbl">Perubahan harga</p><p id="persen" class="text-2xl font-extrabold">—%</p></div>
         <div class="card p-4"><p class="lbl">Harga per kg (awal → akhir)</p><p id="harga" class="text-xl font-extrabold">Rp — → Rp —</p></div>
@@ -132,7 +127,6 @@
         </div>
       </section>
 
-      <!-- TODO (Sesi 4–6): tempat tabel per bulan: bulan, rata-rata harga/kg, jumlah pasar -->
       <section class="card overflow-x-auto">
         <h3 class="p-4 pb-2 font-bold">Rincian per bulan</h3>
         <table class="w-full text-left text-sm *:*:border-b *:*:border-line">
@@ -141,14 +135,12 @@
         </table>
       </section>
 
-      <!-- TODO (Sesi 4–6): tempat info bulan terakhir data dan bulan tanpa data -->
       <dl class="card grid gap-3 p-4 text-sm sm:grid-cols-2">
         <div><dt class="text-muted">Bulan terakhir data tersedia</dt><dd id="terakhir" class="font-semibold">—</dd></div>
         <div><dt class="text-muted">Bulan tanpa data</dt><dd id="kosong" class="font-semibold">—</dd></div>
       </dl>
       </div>
 
-      <!-- TODO (Sesi 4–6): tempat pesan memuat / data kosong / error -->
       <p id="memuat" class="hidden h-24 animate-pulse rounded-lg bg-soft p-4">Memuat data…</p>
       <p id="data-kosong" class="card hidden p-6 text-center text-muted">Tidak ada data harga. Coba provinsi atau rentang lain.</p>
       <div id="error" role="alert" class="card hidden border-red-600 p-5">
@@ -157,7 +149,6 @@
         <button id="retry" type="button" class="btn mt-3 bg-accent text-onaccent">Coba lagi</button>
       </div>
 
-      <!-- TODO (Sesi 7–8): daftar provinsi yang dipantau + form tambah/ubah (provinsi, catatan, status) -->
       <section class="border-t border-line pt-8">
         <h2 class="mb-5 text-2xl font-bold">Provinsi yang saya pantau</h2>
         <div class="grid items-start gap-5 md:grid-cols-[minmax(0,380px)_1fr]">
@@ -187,7 +178,6 @@
     </main>
   </div>
 
-  <!-- TODO: <footer> atribusi WFP/HDX dan keterangan "rata-rata pasar, bukan harga resmi provinsi" -->
   <footer class="border-t border-line">
     <div class="wrap space-y-1 py-6 text-sm text-muted">
       <p>Data bersumber dari World Food Programme (WFP), via Humanitarian Data Exchange (HDX). Lisensi CC BY-IGO.</p>
