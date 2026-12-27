@@ -57,7 +57,11 @@ app.get('/api/harga', (req, res) => {
 });
 
 // === CRUD /api/pantauan ===
-const pantauanStore = createStore('pantauan');
+let pantauanStore;
+function getPantauanStore() {
+  if (!pantauanStore) pantauanStore = createStore('pantauan');
+  return pantauanStore;
+}
 const ALLOWED_STATUS = ['Normal', 'Waspada', 'Prioritas'];
 
 function validatePantauan(body) {
@@ -91,7 +95,7 @@ function validatePantauan(body) {
 // 1. GET /api/pantauan -> 200 berisi daftar
 app.get('/api/pantauan', async (req, res) => {
   try {
-    const items = await pantauanStore.list();
+    const items = await getPantauanStore.list();
     return res.status(200).json(items);
   } catch (err) {
     console.error(err);
@@ -107,7 +111,7 @@ app.post('/api/pantauan', async (req, res) => {
       return res.status(400).json({ error: Object.values(errors)[0], fields: errors });
     }
 
-    const created = await pantauanStore.create(data);
+    const created = await getPantauanStore.create(data);
     return res.status(201).json(created);
   } catch (err) {
     console.error(err);
@@ -123,7 +127,7 @@ app.put('/api/pantauan/:id', async (req, res) => {
       return res.status(400).json({ error: Object.values(errors)[0], fields: errors });
     }
 
-    const updated = await pantauanStore.update(req.params.id, data);
+    const updated = await getPantauanStore.update(req.params.id, data);
     if (!updated) {
       return res.status(404).json({ error: 'Data pantauan tidak ditemukan.' });
     }
@@ -138,7 +142,7 @@ app.put('/api/pantauan/:id', async (req, res) => {
 // 4. DELETE /api/pantauan/:id -> 204; 404 kalau id tidak ada
 app.delete('/api/pantauan/:id', async (req, res) => {
   try {
-    const deleted = await pantauanStore.remove(req.params.id);
+    const deleted = await getPantauanStore.remove(req.params.id);
     if (!deleted) {
       return res.status(404).json({ error: 'Data pantauan tidak ditemukan.' });
     }
